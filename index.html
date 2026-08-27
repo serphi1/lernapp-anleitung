@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lern-App programmieren & veröffentlichen | aprentas</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Source Sans Pro -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Source+Sans+Pro:ital,wght@0,300;0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        aprentas: {
+                            darkblue: '#003366', // Adjust exact hex codes if known
+                            lightblue: '#0099cc',
+                            yellow: '#ffcc00',
+                            gray: '#f3f4f6',
+                            text: '#333333'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Source Sans Pro"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Source Sans Pro', sans-serif;
+            color: #333333;
+            scroll-behavior: smooth;
+        }
+        
+        /* Custom scrollbar for better look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #0099cc; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #003366; 
+        }
+
+        .step-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .step-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* Styling for code snippets */
+        pre {
+            background-color: #2d3748;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            overflow-x: auto;
+            font-family: monospace;
+            margin-top: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        code {
+            font-family: monospace;
+            background-color: #e2e8f0;
+            color: #c53030;
+            padding: 0.1rem 0.3rem;
+            border-radius: 0.25rem;
+            font-size: 0.9em;
+        }
+        pre code {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 antialiased flex flex-col min-h-screen">
+
+    <header class="bg-aprentas-darkblue text-white sticky top-0 z-50 shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <!-- Placeholder for Aprentas Logo, using text as fallback -->
+                    <div class="w-10 h-10 bg-aprentas-yellow rounded flex items-center justify-center font-bold text-aprentas-darkblue text-xl">a</div>
+                    <span class="font-bold text-xl tracking-wide">KI-Workshop für Lernende</span>
+                </div>
+                <nav class="hidden md:flex space-x-6">
+                    <a href="#intro" class="hover:text-aprentas-yellow transition">Intro</a>
+                    <a href="#prompting" class="hover:text-aprentas-yellow transition">KI Prompting</a>
+                    <a href="#github" class="hover:text-aprentas-yellow transition">GitHub Release</a>
+                </nav>
+            </div>
+        </div>
+        <!-- Progress Bar -->
+        <div class="h-1 bg-aprentas-lightblue w-full" id="progressBar" style="width: 0%"></div>
+    </header>
+
+    <div class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row gap-8">
+        
+        <!-- Sidebar Navigation (Desktop) -->
+        <aside class="hidden md:block w-64 flex-shrink-0">
+            <div class="sticky top-24 bg-white p-6 rounded-lg shadow border-t-4 border-aprentas-yellow">
+                <h3 class="font-bold text-aprentas-darkblue mb-4 text-lg border-b pb-2">Inhaltsverzeichnis</h3>
+                <ul class="space-y-3 text-sm" id="nav-links">
+                    <li><a href="#intro" class="text-gray-600 hover:text-aprentas-lightblue flex items-center gap-2"><i class="fas fa-info-circle w-4"></i> Vorbereitung</a></li>
+                    <li><a href="#tools" class="text-gray-600 hover:text-aprentas-lightblue flex items-center gap-2"><i class="fas fa-robot w-4"></i> KI-Tools Setup</a></li>
+                    <li>
+                        <a href="#prompting" class="text-gray-600 hover:text-aprentas-lightblue font-semibold mt-2 block">1. Richtig Prompten (WICHTIG!)</a>
+                        <ul class="ml-5 mt-1 space-y-1 border-l-2 border-gray-200 pl-2">
+                            <li><a href="#prompting-basics" class="text-gray-500 hover:text-aprentas-lightblue">Die 1-File-Regel</a></li>
+                            <li><a href="#prompting-limits" class="text-gray-500 hover:text-aprentas-lightblue">Token-Limits umgehen</a></li>
+                        </ul>
+                    </li>
+                    <li>
+                        <a href="#github" class="text-gray-600 hover:text-aprentas-lightblue font-semibold mt-2 block">2. Auf GitHub veröffentlichen</a>
+                        <ul class="ml-5 mt-1 space-y-2 border-l-2 border-gray-200 pl-2">
+                            <li><a href="#github-repo" class="text-gray-500 hover:text-aprentas-lightblue">Repository erstellen</a></li>
+                            <li><a href="#github-upload" class="text-gray-500 hover:text-aprentas-lightblue">Code einfügen</a></li>
+                            <li><a href="#github-pages" class="text-gray-500 hover:text-aprentas-lightblue">GitHub Pages aktivieren</a></li>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-grow space-y-12">
+
+            <section id="intro" class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="bg-aprentas-darkblue text-white p-8">
+                    <h1 class="text-3xl md:text-4xl font-bold mb-4">Lern-App programmieren & veröffentlichen</h1>
+                    <p class="text-lg opacity-90 max-w-2xl">
+                        Wir werden heute im Rahmen des KI-Workshops eine Lern-App mithilfe eines KI-Tools eurer Wahl programmieren und veröffentlichen. Diese interaktive Anleitung hilft euch, Schritt für Schritt selbständig diese Lern-App zu erstellen.
+                    </p>
+                </div>
+                
+                <div class="p-8">
+                    <h2 class="text-2xl font-bold text-aprentas-darkblue mb-6 border-b pb-2">Voraussetzungen</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-6">
+                        <div class="bg-aprentas-gray p-5 rounded-lg border-l-4 border-aprentas-lightblue">
+                            <h3 class="font-bold flex items-center gap-2 mb-3"><i class="fas fa-key text-aprentas-lightblue"></i> Benötigte Accounts</h3>
+                            <ul class="list-disc pl-5 space-y-2 text-gray-700">
+                                <li>Zugang zu einer Coding-KI (Claude, Google Gemini, ChatGPT, etc.)</li>
+                                <li>Account auf <a href="https://github.com" target="_blank" class="text-aprentas-lightblue hover:underline font-semibold">GitHub (gratis)</a><br>
+                                <span class="text-sm text-gray-500 italic">Hinweis: Wählt euren Accountnamen sorgfältig, er wird später im Link sichtbar sein!</span></li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-aprentas-gray p-5 rounded-lg border-l-4 border-aprentas-yellow">
+                            <h3 class="font-bold flex items-center gap-2 mb-3"><i class="fas fa-clock text-aprentas-yellow"></i> Zeitaufwand</h3>
+                            <p class="text-gray-700">
+                                Je nach Komplexität eurer App, dem verwendeten Programm und euren Datensätzen: <br>
+                                <strong class="text-aprentas-darkblue">10 Minuten bis mehrere Stunden.</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="tools" class="scroll-mt-20">
+                <h2 class="text-2xl font-bold text-aprentas-darkblue mb-6 border-b-2 border-aprentas-lightblue pb-2">Die besten Einstellungen in der KI</h2>
+                <p class="mb-6 text-gray-700">Bevor wir starten, stellt sicher, dass euer gewähltes Tool richtig eingestellt ist, um optimalen Code zu generieren.</p>
+                
+                <div class="space-y-8">
+                    <!-- Google Gemini -->
+                    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+                        <div class="flex items-center gap-3 mb-4">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/8/8a/Google_Gemini_logo.svg" alt="Gemini Logo" class="h-8">
+                            <h3 class="font-bold text-xl text-aprentas-darkblue">Google Gemini</h3>
+                        </div>
+                        <p class="text-gray-700 mb-6">Wählt die neuste Pro-Version, falls verfügbar. Nutzt den <strong>Canvas-Modus</strong> (falls aktiviert) für übersichtliches Coden.</p>
+                        
+                        <!-- Embedded Gemini UI Visual (Direct HTML/CSS Reproduction of Screenshot) -->
+                        <div class="bg-gradient-to-b from-[#eaf2ff] to-[#dae8fc] p-6 md:p-10 rounded-2xl border border-blue-200/60 shadow-inner flex flex-col items-center text-center my-2 select-none">
+                            <h4 class="text-2xl sm:text-3xl md:text-4xl font-normal text-gray-800 tracking-tight mb-6">Du bist am Zug, Sera!</h4>
+                            
+                            <div class="w-full max-w-2xl bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-gray-200/80 text-left flex flex-col gap-4">
+                                <div class="text-gray-500 text-sm sm:text-base">Lass uns gemeinsam schreiben oder programmieren</div>
+                                
+                                <div class="flex justify-between items-center pt-2 border-t border-gray-100 text-xs sm:text-sm text-gray-600">
+                                    <div class="flex items-center gap-2">
+                                        <button class="w-7 h-7 flex items-center justify-center text-gray-500 hover:text-gray-800 text-lg font-light">+</button>
+                                        <div class="bg-gray-100 border border-gray-300/70 text-gray-800 px-3 py-1 rounded-2xl font-medium flex items-center gap-1.5 shadow-xs">
+                                            <i class="fas fa-table-cells-large text-xs text-gray-700"></i>
+                                            <span>Canvas</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3">
+                                        <span class="font-medium text-gray-700 flex items-center gap-1 cursor-pointer">Pro <i class="fas fa-chevron-down text-xs text-gray-500"></i></span>
+                                        <i class="fas fa-microphone text-gray-600 cursor-pointer"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Claude -->
+                    <div class="bg-white rounded-lg shadow-md p-6 border border-gray-200">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-8 h-8 rounded-full bg-[#D97757] flex items-center justify-center text-white font-bold font-serif text-lg">C</div>
+                            <h3 class="font-bold text-xl text-[#D97757]">Claude Code</h3>
+                        </div>
+                        <p class="text-gray-700 mb-6">Claude ist hervorragend im Programmieren. Nutzt die Option <strong>"Lassen Sie uns gemeinsam programmieren"</strong> für eine direkte Vorschau eures Codes.</p>
+                        
+                        <!-- Embedded Claude UI Visual (Direct HTML/CSS Reproduction of Screenshot) -->
+                        <div class="bg-[#FAF8F5] p-6 md:p-8 rounded-2xl border border-amber-900/10 shadow-inner flex flex-col items-center my-2 select-none">
+                            <div class="flex items-center justify-center gap-3 mb-6 text-center">
+                                <svg class="w-8 h-8 text-[#D97757]" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M12 2L14.5 9.5L22 12L14.5 14.5L12 22L9.5 14.5L2 12L9.5 9.5L12 2Z"/>
+                                </svg>
+                                <h4 class="text-2xl sm:text-3xl font-serif text-gray-800">Was brodelt bei dir, sera?</h4>
+                            </div>
+
+                            <div class="w-full max-w-2xl bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm text-left flex flex-col gap-3">
+                                <p class="text-gray-500 text-xs sm:text-sm leading-relaxed">Hi Claude! Könntest du lassen Sie uns gemeinsam programmieren? Wenn du mehr Informationen von mir benötigst, stelle mir sofort 1-2 wichtige Fragen. Wenn du der...</p>
+                                
+                                <div class="flex justify-between items-center pt-2 text-xs sm:text-sm text-gray-600">
+                                    <div class="flex items-center gap-2">
+                                        <button class="w-6 h-6 flex items-center justify-center text-gray-500 text-base">+</button>
+                                        <div class="bg-gray-100 p-0.5 rounded-lg flex text-xs">
+                                            <span class="bg-white px-2.5 py-1 rounded-md shadow-xs font-medium text-gray-800">Chat</span>
+                                            <span class="px-2.5 py-1 text-gray-500">Cowork</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-3 text-xs sm:text-sm">
+                                        <span class="font-medium text-gray-700 flex items-center gap-1 cursor-pointer">Sonnet 5 Hoch <i class="fas fa-chevron-down text-xs text-gray-500"></i></span>
+                                        <i class="fas fa-microphone text-gray-500"></i>
+                                        <i class="fas fa-lines-leaning text-gray-500"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Dropdown / Code Selection Popover -->
+                            <div class="w-full max-w-2xl bg-white rounded-xl border border-gray-200 shadow-lg overflow-hidden mt-3 text-left">
+                                <div class="flex justify-between items-center px-4 py-2.5 bg-gray-50/80 border-b border-gray-100 text-xs font-mono text-gray-500">
+                                    <span class="flex items-center gap-1.5"><i class="fas fa-code text-gray-400"></i> Code</span>
+                                    <i class="fas fa-times text-gray-400 cursor-pointer"></i>
+                                </div>
+                                <div class="divide-y divide-gray-100 text-xs sm:text-sm">
+                                    <div class="px-4 py-2.5 text-gray-700">Debugging-Workflows erstellen</div>
+                                    <div class="px-4 py-2.5 text-gray-700">Projektkostenschätzungen entwickeln</div>
+                                    <div class="px-4 py-2.5 bg-gray-100/70 text-gray-900 font-semibold flex justify-between items-center">
+                                        <span>Lassen Sie uns gemeinsam programmieren</span>
+                                        <i class="fas fa-chevron-right text-xs text-gray-400"></i>
+                                    </div>
+                                    <div class="px-4 py-2.5 text-gray-700">Sicherheitsprotokolle erstellen</div>
+                                    <div class="px-4 py-2.5 text-gray-700">Ein Programmierkonzept erklären</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="github" class="scroll-mt-20">
+                <div class="bg-aprentas-darkblue text-white p-6 rounded-t-xl">
+                    <h2 class="text-2xl font-bold flex items-center gap-3">
+                        <i class="fab fa-github text-aprentas-yellow"></i> 2. Auf GitHub veröffentlichen
+                    </h2>
+                </div>
+                <div class="bg-white p-6 rounded-b-xl shadow border border-t-0 border-gray-200">
+                    <p class="mb-6 text-gray-700 text-lg">
+                        Ihr habt nun eure App fertig programmiert und den Code von der KI erhalten. Damit nun alle Zugriff darauf erhalten (z.B. eure Lehrperson oder Mitschüler), müsst ihr die Datei auf ein Online-Hosting hochladen. Wir verwenden dafür die bekannte Plattform «GitHub».
+                    </p>
+
+                    <div class="bg-yellow-50 border-l-4 border-aprentas-yellow p-4 mb-8">
+                        <p class="font-semibold text-yellow-800"><i class="fas fa-exclamation-triangle mr-2"></i> Wichtig zur Gratis-Version</p>
+                        <p class="text-sm mt-1 text-yellow-900">In der Gratis-Version von GitHub stellt ihr euren Code öffentlich zur Verfügung, verliert also das Copyright. Achtet darauf, keine sensiblen Daten (Passwörter, private Infos) im Code zu haben!</p>
+                    </div>
+
+                    <!-- Step 1: Repository -->
+                    <div id="github-repo" class="mb-10 relative pl-10 border-l-2 border-aprentas-lightblue">
+                        <div class="absolute w-8 h-8 bg-aprentas-lightblue rounded-full text-white flex items-center justify-center font-bold -left-[17px] top-0 border-4 border-white">1</div>
+                        <h3 class="text-xl font-bold mb-4">Neues Repository anlegen</h3>
+                        
+                        <ol class="list-decimal pl-5 space-y-4 text-gray-700">
+                            <li>Loggt euch bei <a href="https://github.com" target="_blank" class="text-aprentas-lightblue hover:underline">GitHub</a> ein.</li>
+                            <li>Klickt auf der Startseite (Dashboard) oben links oder rechts auf den grünen Button <strong>"New"</strong> (New repository).</li>
+                        </ol>
+                        
+                        <!-- BILD-PFAD ANPASSEN: Screenshot 1 - Dashboard New Button -->
+                        <img src="https://placehold.co/1000x400/f3f4f6/003366?text=Screenshot:+Dashboard+->+New+Button" alt="GitHub New Repository" class="mt-6 mb-2 w-full rounded border border-gray-300 shadow-sm" onerror="this.src='https://placehold.co/1000x400/f3f4f6/003366?text=Bild+nicht+gefunden'">
+
+                        <div class="mt-8 bg-gray-50 p-4 rounded border">
+                            <h4 class="font-bold mb-2">Einstellungen für das Repository:</h4>
+                            <ul class="space-y-2 text-sm text-gray-700">
+                                <li><strong class="text-aprentas-darkblue">Repository name:</strong> Gebt einen passenden Namen ein (ohne Leerzeichen, z.B. <code>richtigfalsch</code>).</li>
+                                <li><strong class="text-aprentas-darkblue">Visibility:</strong> Muss auf <span class="bg-gray-200 px-1 rounded border">Public</span> stehen (für die Gratisversion zwingend nötig fürs Hosting).</li>
+                                <li><em>Den Rest (Description, README, etc.) könnt ihr vorerst ignorieren.</em></li>
+                                <li>Klickt ganz unten auf den grünen Button <strong>"Create repository"</strong>.</li>
+                            </ul>
+                        </div>
+                        
+                        <!-- BILD-PFAD ANPASSEN: Screenshot 2 - Create new repository -->
+                        <img src="https://placehold.co/800x600/f3f4f6/003366?text=Screenshot:+Create+a+new+repository" alt="GitHub Repository Einstellungen" class="mt-6 w-full max-w-3xl rounded border border-gray-300 shadow-sm" onerror="this.src='https://placehold.co/800x600/f3f4f6/003366?text=Bild+nicht+gefunden'">
+                    </div>
+
+                    <!-- Step 2: Upload File -->
+                    <div id="github-upload" class="mb-10 relative pl-10 border-l-2 border-aprentas-lightblue">
+                        <div class="absolute w-8 h-8 bg-aprentas-lightblue rounded-full text-white flex items-center justify-center font-bold -left-[17px] top-0 border-4 border-white">2</div>
+                        <h3 class="text-xl font-bold mb-4">Code einfügen</h3>
+                        
+                        <p class="mb-4 text-gray-700">Ihr landet nun auf der Startseite eures neuen Repositories. Jetzt wollen wir die Datei einfügen.</p>
+                        
+                        <ol class="list-decimal pl-5 space-y-4 text-gray-700">
+                            <li>Klickt in der blauen Box (Quick setup) auf den Link <strong>"creating a new file"</strong>.</li>
+                            
+                            <!-- BILD-PFAD ANPASSEN: Screenshot 3 - creating a new file -->
+                            <img src="https://placehold.co/1000x350/f3f4f6/003366?text=Screenshot:+creating+a+new+file" alt="GitHub Link creating a new file" class="my-4 w-full rounded border border-gray-300 shadow-sm" onerror="this.src='https://placehold.co/1000x350/f3f4f6/003366?text=Bild+nicht+gefunden'">
+
+                            <li>Kopiert nun den <strong class="text-red-500">kompletten HTML-Code</strong> eurer App, den die KI generiert hat.</li>
+                            <li>Fügt den Code mit Rechtsklick «Einfügen» in die leere Codebox bei GitHub ein. Es sollte dann so aussehen:</li>
+                            
+                            <!-- BILD-PFAD ANPASSEN: Screenshot 4 - Code eingefügt -->
+                            <img src="https://placehold.co/1000x450/f3f4f6/003366?text=Screenshot:+Code+in+Editor+eingef%C3%BCgt" alt="GitHub Code Editor" class="my-4 w-full rounded border border-gray-300 shadow-sm" onerror="this.src='https://placehold.co/1000x450/f3f4f6/003366?text=Bild+nicht+gefunden'">
+
+                            <li><strong>Ganz wichtig:</strong> Benennt das File ganz oben im Namensfeld <code>index.html</code> (exakt so geschrieben, alles klein).</li>
+                        </ol>
+
+                        <p class="text-gray-700 mt-4">Bestätigt danach eure Eingabe, indem ihr oben rechts auf den grünen Knopf <strong>"Commit changes..."</strong> klickt.</p>
+                        
+                        <!-- BILD-PFAD ANPASSEN: Screenshot 5 - Commit changes -->
+                        <img src="https://placehold.co/1000x150/f3f4f6/003366?text=Screenshot:+index.html+benannt+und+Commit+changes" alt="GitHub File Name and Commit" class="mt-4 w-full rounded border border-gray-300 shadow-sm" onerror="this.src='https://placehold.co/1000x150/f3f4f6/003366?text=Bild+nicht+gefunden'">
+                    </div>
+
+                    <!-- Step 3: Publish -->
+                    <div id="github-pages" class="relative pl-10 border-l-2 border-aprentas-lightblue">
+                        <div class="absolute w-8 h-8 bg-aprentas-lightblue rounded-full text-white flex items-center justify-center font-bold -left-[17px] top-0 border-4 border-white">3</div>
+                        <h3 class="text-xl font-bold mb-4">Seite online stellen (GitHub Pages)</h3>
+                        
+                        <p class="mb-4 text-gray-700">Zuletzt wird die Seite online gestellt.</p>
+
+                        <ol class="list-decimal pl-5 space-y-4 text-gray-700 mb-6">
+                            <li>Klickt im oberen Reitermenü des Repositories auf <strong>"Settings"</strong>.</li>
+                            <li>Wählt in der linken Seitenleiste den Menüpunkt <strong>"Pages"</strong>.</li>
+                            
+                            <!-- BILD-PFAD ANPASSEN: Screenshot 6 - Settings und Pages -->
+                            <img src="https://placehold.co/1000x450/f3f4f6/003366?text=Screenshot:+Reiter+Settings+->+Pages" alt="GitHub Settings Pages Menu" class="my-4 w-full rounded border border-gray-300 shadow-sm" onerror="this.src='https://placehold.co/1000x450/f3f4f6/003366?text=Bild+nicht+gefunden'">
+
+                            <li>Unter der Überschrift "Build and deployment" sucht ihr den Bereich <strong>Branch</strong>.</li>
+                            <li>Wählt bei «Branch» die Option <strong>"main"</strong> aus.</li>
+                            <li>Bestätigt die Auswahl mit <strong>"Save"</strong>.</li>
+                            
+                            <!-- BILD-PFAD ANPASSEN: Screenshot 7 - Branch Main wählen -->
+                            <img src="https://placehold.co/800x350/f3f4f6/003366?text=Screenshot:+Branch+main+ausw%C3%A4hlen" alt="GitHub Branch Main Select" class="my-4 w-full max-w-2xl rounded border border-gray-300 shadow-sm" onerror="this.src='https://placehold.co/800x350/f3f4f6/003366?text=Bild+nicht+gefunden'">
+                        </ol>
+
+                        <div class="bg-green-50 border border-green-200 p-5 rounded-lg flex gap-4 items-start shadow-inner">
+                            <i class="fas fa-check-circle text-green-500 text-2xl mt-1"></i>
+                            <div class="w-full">
+                                <h4 class="font-bold text-green-800 text-lg">Fertig! 🎉</h4>
+                                <p class="text-green-700 mt-1 mb-4">
+                                    Jetzt wird die Seite erstellt. Nach ein paar Minuten erscheint die URL im gleichen Menü, in dem ihr gerade seid. Ladet dafür die Seite kurz neu (F5).
+                                </p>
+                                
+                                <!-- BILD-PFAD ANPASSEN: Screenshot 8 - Fertige URL -->
+                                <img src="https://placehold.co/1000x400/ecfdf5/065f46?text=Screenshot:+Generierte+Live-URL" alt="GitHub Pages Live URL" class="mb-4 w-full rounded border border-green-300 shadow-sm" onerror="this.src='https://placehold.co/1000x400/ecfdf5/065f46?text=Bild+nicht+gefunden'">
+
+                                <p class="text-sm font-semibold text-green-900 bg-green-100 p-3 rounded">
+                                    <i class="fas fa-share-alt mr-2"></i> Ihr könnt die Seite nun besuchen, teilen oder in eine Webseite einbinden!
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <footer class="bg-aprentas-darkblue text-white py-8 mt-12 border-t-4 border-aprentas-yellow">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="font-semibold text-lg mb-2">KI-Workshop - Lern-App programmieren</p>
+        </div>
+    </footer>
+
+    <script>
+        // Progress Bar Logic
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById("progressBar").style.width = scrolled + "%";
+            
+            // Highlight active navigation section
+            let sections = document.querySelectorAll('section');
+            let navLinks = document.querySelectorAll('#nav-links a');
+            
+            sections.forEach(sec => {
+                let top = window.scrollY;
+                let offset = sec.offsetTop - 150;
+                let height = sec.offsetHeight;
+                let id = sec.getAttribute('id');
+                
+                if(top >= offset && top < offset + height) {
+                    navLinks.forEach(links => {
+                        links.classList.remove('text-aprentas-lightblue', 'font-bold');
+                        if(links.getAttribute('href') === '#' + id) {
+                            links.classList.add('text-aprentas-lightblue', 'font-bold');
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
